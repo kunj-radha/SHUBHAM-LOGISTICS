@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHUBHAM LOGISTICS - TMS</title>
+    <script src="https://tailwindcss.com"></script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 20px; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- COMPANY HEADER -->
+    <header class="bg-blue-900 text-white p-4 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold tracking-wide">SHUBHAM LOGISTICS</h1>
+                <p class="text-xs text-blue-200">SHOP NO F-09, SHIV KRUPA COMPLEX, NEAR PANCHSHEEL PETROL PUMP, AMRAVATI ROAD, WADDHAMNA, NAGPUR - 440023</p>
+                <p class="text-xs text-yellow-300 mt-1">📞 8788587911, 8788588937, 7709899407, 9371658967 | ✉️ SHUBHAMLOGISTICS3096@GMAIL.COM</p>
+            </div>
+            <div id="userInfo" class="hidden mt-3 md:mt-0 flex items-center gap-2">
+                <span id="roleBadge" class="px-3 py-1 rounded text-xs font-bold bg-yellow-400 text-black"></span>
+                <button onclick="logout()" class="bg-red-600 px-3 py-1 rounded text-xs font-bold hover:bg-red-700">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- LOGIN SECTION -->
+    <div id="loginSection" class="max-w-md mx-auto mt-16 bg-white p-8 rounded-lg shadow-lg">
+        <h2 class="text-xl font-bold mb-4 text-center text-gray-800">Shubham Logistics Login</h2>
+        <input id="username" type="text" placeholder="Username (owner / staff)" class="w-full p-2 border rounded mb-3">
+        <input id="password" type="password" placeholder="Password" class="w-full p-2 border rounded mb-4">
+        <button onclick="login()" class="w-full bg-blue-900 text-white py-2 rounded font-bold hover:bg-blue-800">Login</button>
+        <p id="loginError" class="text-red-600 text-sm mt-2 text-center"></p>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="appSection" class="hidden max-w-7xl mx-auto p-4">
+        
+        <!-- NAVIGATION TABS -->
+        <div class="flex flex-wrap gap-2 border-b border-gray-300 pb-3 mb-6">
+            <button onclick="showTab('lrTab')" class="bg-blue-900 text-white px-4 py-2 rounded text-sm font-semibold">1. LR / Bilty</button>
+            <button onclick="showTab('tripTab')" class="bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold">2. Trip & Diesel</button>
+            <button onclick="showTab('podTab')" class="bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold">3. POD Tracking</button>
+            <button onclick="showTab('billingTab')" class="bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold">4. Billing & Khata</button>
+            <button id="ownerTabBtn" onclick="showTab('reportTab')" class="hidden bg-yellow-500 text-black px-4 py-2 rounded text-sm font-bold">5. Owner Panel & Backup</button>
+        </div>
+
+        <!-- TAB 1: LR / BILTY -->
+        <div id="lrTab" class="tab-content bg-white p-6 rounded shadow">
+            <h3 class="text-lg font-bold mb-4 text-blue-900">New LR / Bilty Entry</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+                <input id="lr_no" type="text" placeholder="LR No (e.g. SL-101)*" class="border p-2 rounded">
+                <input id="date" type="date" class="border p-2 rounded">
+                <input id="consignor" type="text" placeholder="Consignor (Party)*" class="border p-2 rounded">
+                <input id="consignee" type="text" placeholder="Consignee (Receiver)" class="border p-2 rounded">
+                <input id="from_city" type="text" placeholder="From (Nagpur)*" class="border p-2 rounded">
+                <input id="to_city" type="text" placeholder="To City*" class="border p-2 rounded">
+                <input id="vehicle_no" type="text" placeholder="Truck No (MH40...)*" class="border p-2 rounded">
+                <input id="material" type="text" placeholder="Material" class="border p-2 rounded">
+                <input id="weight" type="text" placeholder="Weight (MT/KG)" class="border p-2 rounded">
+                <input id="freight_amount" type="number" placeholder="Freight Amount (₹)" class="border p-2 rounded">
+                <select id="payment_mode" class="border p-2 rounded">
+                    <option value="To-Pay">To-Pay</option>
+                    <option value="Paid">Paid</option>
+                    <option value="TBB">TBB (Billing)</option>
+                </select>
+                <button onclick="saveLR()" class="bg-green-600 text-white font-bold py-2 rounded hover:bg-green-700">Save LR</button>
+            </div>
+
+            <div class="overflow-x-auto mt-6">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-2 border">LR No</th>
+                            <th class="p-2 border">Date</th>
+                            <th class="p-2 border">Party</th>
+                            <th class="p-2 border">Route</th>
+                            <th class="p-2 border">Truck No</th>
+                            <th class="p-2 border">Freight</th>
+                            <th class="p-2 border">By</th>
+                            <th class="p-2 border">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lrTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 2: TRIP & DIESEL EXPENSE -->
+        <div id="tripTab" class="tab-content hidden bg-white p-6 rounded shadow">
+            <h3 class="text-lg font-bold mb-4 text-blue-900">Trip & Fleet Expense Entry</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+                <input id="t_lr_no" type="text" placeholder="Linked LR No*" class="border p-2 rounded">
+                <input id="t_vehicle_no" type="text" placeholder="Truck No*" class="border p-2 rounded">
+                <input id="t_driver" type="text" placeholder="Driver Name & Mobile" class="border p-2 rounded">
+                <input id="t_hire" type="number" placeholder="Market Truck Hire (₹)" class="border p-2 rounded">
+                <input id="t_diesel" type="number" placeholder="Diesel Expense (₹)" class="border p-2 rounded">
+                <input id="t_advance" type="number" placeholder="Cash Advance Paid (₹)" class="border p-2 rounded">
+                <input id="t_toll" type="number" placeholder="Toll & Bhatta (₹)" class="border p-2 rounded">
+                <button onclick="saveTrip()" class="bg-green-600 text-white font-bold py-2 rounded hover:bg-green-700">Save Trip</button>
+            </div>
+
+            <div class="overflow-x-auto mt-6">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-2 border">LR No</th>
+                            <th class="p-2 border">Truck No</th>
+                            <th class="p-2 border">Driver</th>
+                            <th class="p-2 border">Truck Hire</th>
+                            <th class="p-2 border">Diesel</th>
+                            <th class="p-2 border">Advance</th>
+                            <th class="p-2 border">Toll/Bhatta</th>
+                            <th class="p-2 border">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tripTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 3: POD TRACKING -->
+        <div id="podTab" class="tab-content hidden bg-white p-6 rounded shadow">
+            <h3 class="text-lg font-bold mb-4 text-blue-900">POD (Proof of Delivery) Status</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-2 border">LR No</th>
+                            <th class="p-2 border">Party</th>
+                            <th class="p-2 border">Destination</th>
+                            <th class="p-2 border">POD Status</th>
+                            <th class="p-2 border">Remark / Receiver</th>
+                            <th class="p-2 border">Update</th>
+                        </tr>
+                    </thead>
+                    <tbody id="podTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 4: BILLING & KHATA -->
+        <div id="billingTab" class="tab-content hidden bg-white p-6 rounded shadow">
+            <h3 class="text-lg font-bold mb-4 text-blue-900">Party Billing & Ledger Summary</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-2 border">Party Name</th>
+                            <th class="p-2 border">LR No</th>
+                            <th class="p-2 border">Mode</th>
+                            <th class="p-2 border">POD</th>
+                            <th class="p-2 border">Bill Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="billingTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 5: OWNER PANEL (PROFIT/LOSS, BACKUP & PASSWORD) -->
+        <div id="reportTab" class="tab-content hidden bg-white p-6 rounded shadow">
